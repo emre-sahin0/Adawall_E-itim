@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Belgelerim</h2>
+    
+    {% if certificates %}
+    <div class="row">
+        {% for certificate in certificates %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                      {% if certificate.certificate_type %}
+                        {{ certificate.certificate_type.name }}
+                        <br>
+                        <strong>Kategori:</strong> {{ certificate.certificate_type.category.name }}
+                      {% else %}
+                        Otomatik Sertifika<br>
+                        <strong>Kategori:</strong> Kategori Yok
+                      {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <strong>Belge Numarası:</strong> {{ certificate.certificate_number }}<br>
+                        <strong>Veriliş Tarihi:</strong> {{ certificate.issued_at.strftime('%d.%m.%Y') if certificate.issued_at else '' }}<br>
+                        <strong>Tamamlanan Kurslar:</strong>
+                        {% if certificate.course %}
+                            {{ certificate.course.title }}
+                        {% else %}
+                            <em class="text-warning">Kurs silinmiş</em>
+                        {% endif %}
+                    </p>
+                    <ul class="list-group list-group-flush">
+                        {% for course in certificate.courses %}
+                        <li class="list-group-item">
+                            {% if course %}
+                                {{ course.title }}
+                            {% else %}
+                                <em class="text-warning">Kurs silinmiş</em>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-footer text-end">
+                    <a href="{{ url_for('user.download_certificate', certificate_id=certificate.id) }}" class="btn btn-primary">
+                        <i class="bi bi-download"></i> PDF İndir
+                    </a>
+                    
+                    {% if certificate.certificate_file %}
+                        <a href="{{ url_for('static', filename='uploads/' + certificate.certificate_file) }}" class="btn btn-info" target="_blank">
+                            <i class="bi bi-file-earmark-arrow-down"></i> Yükleneni İndir
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        Henüz hiç belgeniz bulunmamaktadır. Belgeler, kursları başarıyla tamamladığınızda otomatik olarak oluşturulacaktır.
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

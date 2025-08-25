@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-center">Giriş Yap</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Kullanıcı Adı</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Şifre</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <div class="mb-2">
+                    <a href="{{ url_for('forgot_password') }}" class="text-decoration-none">
+                        <i class="bi bi-question-circle me-1"></i>Şifremi unuttum
+                    </a>
+                </div>
+                <div>
+                    <a href="{{ url_for('register') }}">Hesabınız yok mu? Kayıt olun.</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

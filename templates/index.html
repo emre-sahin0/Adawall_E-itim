@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Modern Hero Section - Fullscreen -->
+<div class="modern-hero no-padding">
+    <div class="hero-content">
+        <div class="hero-badge">
+            <span class="hero-badge-text">✨ Yeni Nesil Eğitim Platformu</span>
+        </div>
+        <div class="hero-logo mb-4">
+            <img src="{{ url_for('static', filename='images/adaegitim-logo.png') }}" alt="Ada Eğitim Logo" style="height: 180px; max-width: 480px; object-fit: contain; filter: drop-shadow(0 12px 32px rgba(0,0,0,0.18));">
+        </div>
+        <h1 class="hero-title">
+            Eğitim Platformu
+        </h1>
+        <p class="hero-subtitle">
+            İş Sağlığı ve Güvenliği, Mağaza Eğitimleri ve Genel Eğitimler için
+            <span class="highlight">gelişmiş online eğitim deneyimi</span>
+        </p>
+        <p class="hero-description">
+            📚 Video eğitimler • 🎯 Online testler • 📈 İlerleme takibi • 🏆 Sertifikalar
+        </p>
+        <div class="hero-buttons">
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('login') }}" class="modern-btn primary-btn">
+                    <span class="btn-text">Giriş Yap</span>
+                    <span class="btn-icon">→</span>
+                </a>
+                <a href="{{ url_for('register') }}" class="modern-btn secondary-btn">
+                    <span class="btn-text">Kayıt Ol</span>
+                    <span class="btn-icon">✨</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}" class="modern-btn primary-btn">
+                    <span class="btn-text">Panele Git</span>
+                    <span class="btn-icon">🚀</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Floating Elements -->
+    <div class="floating-elements">
+        <div class="floating-circle circle-1"></div>
+        <div class="floating-circle circle-2"></div>
+        <div class="floating-circle circle-3"></div>
+    </div>
+</div>
+
+<!-- Modern Features Section -->
+<div class="features-section">
+    <div class="section-header text-center mb-5">
+        <h2 class="section-title">Platform Özellikleri</h2>
+        <p class="section-subtitle">Modern teknolojilerle desteklenen eğitim deneyimi</p>
+    </div>
+    <div class="row features-grid">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-icon">
+                    <div class="icon-wrapper video-icon">
+                        🎬
+                    </div>
+                </div>
+                <h3 class="feature-title">Video Eğitimler</h3>
+                <p class="feature-description">
+                    Uzman eğitmenler tarafından hazırlanan interaktif video eğitimler ile 
+                    iş sağlığı ve güvenliği konularında kendinizi geliştirin.
+                </p>
+                <div class="feature-stats">
+                    <span class="stat">HD Kalite</span>
+                    <span class="stat">Mobil Uyumlu</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon">
+                    <div class="icon-wrapper test-icon">
+                        🎯
+                    </div>
+                </div>
+                <h3 class="feature-title">Online Testler</h3>
+                <p class="feature-description">
+                    Her eğitimin sonunda bilgilerinizi test edin, anlık geri bildirim alın ve
+                    başarı durumunuzu detaylı raporlarla takip edin.
+                </p>
+                <div class="feature-stats">
+                    <span class="stat">Anlık Sonuç</span>
+                    <span class="stat">Detaylı Rapor</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-icon">
+                    <div class="icon-wrapper progress-icon">
+                        📈
+                    </div>
+                </div>
+                <h3 class="feature-title">İlerleme Takibi</h3>
+                <p class="feature-description">
+                    Gelişmiş analitik paneli ile eğitim sürecinizi takip edin,
+                    hedeflerinizi belirleyin ve başarılarınızı kutlayın.
+                </p>
+                <div class="feature-stats">
+                    <span class="stat">Analitik Panel</span>
+                    <span class="stat">Hedef Takibi</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modern Stats Section -->
+<div class="stats-section">
+    <div class="row text-center justify-content-center g-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-box">
+                <div class="stat-number" data-count="250">0</div>
+                <div class="stat-label">AKTİF KULLANICI</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-box">
+                <div class="stat-number" data-count="50">0</div>
+                <div class="stat-label">EĞİTİM MODÜLÜ</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-box">
+                <div class="stat-number" data-count="95">0</div>
+                <div class="stat-label">BAŞARI ORANI</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-box">
+                <div class="stat-number" data-count="24">0</div>
+                <div class="stat-label">7/24 DESTEK</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

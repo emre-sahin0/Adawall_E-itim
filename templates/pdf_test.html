@@ -1,0 +1,620 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Test Content Column (Left) -->
+        <div class="col-lg-9 col-md-12">
+            <div class="card shadow-lg border-0 rounded-4 mb-4">
+                <div class="card-header bg-gradient-primary text-white rounded-top-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-file-earmark-text me-2"></i>
+                            Test Sınavı
+                        </h4>
+                        <span class="badge bg-light text-dark fs-6">
+                            <i class="bi bi-clock me-1"></i>
+                            {{ course.test_question_count }} Soru
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Test Content Display -->
+                    <div class="mb-4">
+                        <h6 class="text-primary fw-bold mb-3">
+                            <i class="bi bi-eye me-2"></i>
+                            Test İçeriği
+                        </h6>
+                        
+                    {% if test_file_type == 'pdf' %}
+                            <!-- PDF Display -->
+                            <div class="border rounded-3 p-3 bg-light shadow-sm">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted">
+                                        <i class="bi bi-file-pdf text-danger me-1"></i>
+                                        PDF Test Dosyası
+                                    </small>
+                                    <a href="{{ url_for('static', filename='uploads/' + test_file_name) }}" 
+                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>
+                                        Yeni Sekmede Aç
+                                    </a>
+                                </div>
+                                <embed src="{{ url_for('static', filename='uploads/' + test_file_name) }}" 
+                                       type="application/pdf" 
+                                       width="100%" 
+                                       height="600px"
+                                       class="rounded">
+                            </div>
+                        {% else %}
+                            <!-- Image Display with Enhanced Zoom Controls -->
+                            <div class="border rounded-3 p-3 bg-light shadow-sm">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="zoomIn()" title="Büyüt">
+                                            <i class="bi bi-zoom-in"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="zoomOut()" title="Küçült">
+                                            <i class="bi bi-zoom-out"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="resetZoom()" title="Sıfırla">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                        <span class="text-muted ms-2">
+                                            <i class="bi bi-zoom-in me-1"></i>
+                                            <span id="zoomLevel">100</span>%
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-image text-success me-1"></i>
+                                        Görsel Test
+                                    </small>
+                                </div>
+                                
+                                <div class="overflow-auto border rounded-3" style="max-height: 600px; background: #f8f9fa;">
+                                    <img id="testImage" 
+                                         src="{{ url_for('static', filename='uploads/' + test_file_name) }}" 
+                                         class="img-fluid d-block mx-auto" 
+                                         style="max-width: 100%; cursor: zoom-in; transition: transform 0.3s ease;"
+                                         ondblclick="resetZoom()"
+                                         alt="Test Görseli">
+                                </div>
+                                
+                                <div class="mt-2 text-center">
+                                    <small class="text-muted">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Fare tekerleği ile zoom yapabilir, çift tıklayarak sıfırlayabilirsiniz
+                                    </small>
+                                </div>
+                            </div>
+                    {% endif %}
+                </div>
+
+                    <!-- Test Questions -->
+                    <div class="mt-4">
+                        <h6 class="text-primary fw-bold mb-3">
+                            <i class="bi bi-question-circle me-2"></i>
+                            Test Soruları
+                        </h6>
+                        
+                        <form method="POST" action="{{ url_for('course.pdf_test', course_id=course.id) }}" id="testForm">
+                    {% for i in range(1, course.test_question_count + 1) %}
+                            <div class="card mb-3 border-0 shadow-sm question-card-modern">
+                                <div class="card-body p-3">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0 me-3">
+                                            <span class="question-number-badge">{{ i }}</span>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="fw-bold mb-3 text-dark">Soru {{ i }}</h6>
+                                            <div class="options-grid">
+                            {% for opt in ['A','B','C','D'] %}
+                                                <div class="option-item" onclick="selectOption(this, 'q{{ i }}', '{{ opt }}')">
+                                                    <input class="form-check-input" type="radio" 
+                                                           name="q{{ i }}" 
+                                                           id="q{{ i }}_{{ opt }}" 
+                                                           value="{{ opt }}" 
+                                                           required
+                                                           style="display: none;">
+                                                    <label class="option-label" for="q{{ i }}_{{ opt }}">
+                                                        <span class="option-letter">{{ opt }}</span>
+                                                        <span class="option-text">Seçenek {{ opt }}</span>
+                                                    </label>
+                                                </div>
+                            {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                            
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-success btn-lg py-3 fw-bold" id="submitBtn">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Testi Tamamla
+                                </button>
+                            </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- Answer Key Column (Right) -->
+        <div class="col-lg-3 col-md-12">
+            <div class="sticky-top" style="top: 20px;">
+                <!-- Progress Card -->
+                <div class="card shadow-lg border-0 rounded-4 mb-3">
+                    <div class="card-header bg-gradient-info text-white rounded-top-4">
+                        <h6 class="mb-0">
+                            <i class="bi bi-graph-up me-2"></i>
+                            İlerleme Durumu
+                        </h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="text-center mb-3">
+                            <div class="progress rounded-pill" style="height: 12px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: 0%;" 
+                                     id="progressBar"
+                                     aria-valuenow="0" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                            <small class="text-muted mt-2 d-block">
+                                <span id="progressText">0/{{ course.test_question_count }}</span> soru cevaplandı
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Answer Key Card -->
+                <div class="card shadow-lg border-0 rounded-4 mb-3">
+                    <div class="card-header bg-warning text-dark rounded-top-4">
+                        <h6 class="mb-0">
+                            <i class="bi bi-key me-2"></i>
+                            Cevap Anahtarı
+                        </h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-2" id="answerKey">
+                            {% for i in range(1, course.test_question_count + 1) %}
+                            <div class="col-6">
+                                <div class="text-center p-2 border rounded-3 bg-light">
+                                    <small class="fw-bold text-primary">{{ i }}.</small>
+                                    <div class="mt-1">
+                                        <span class="badge bg-secondary answer-badge" id="answer{{ i }}" style="font-size: 1rem; padding: 0.5rem 0.75rem;">
+                                            -
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Cevaplarınızı işaretledikçe güncellenecek
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions Card -->
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-header bg-gradient-secondary text-white rounded-top-4">
+                        <h6 class="mb-0">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            Test Kuralları
+                        </h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <ul class="list-unstyled mb-0 small">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Tüm soruları cevaplayın
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Her soruda sadece bir seçenek işaretleyin
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Testi tamamladıktan sonra değişiklik yapamazsınız
+                            </li>
+                            <li class="mb-0">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Geçme notu: {{ course.passing_score }}%
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.bg-gradient-secondary {
+    background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+}
+
+.answer-badge {
+    font-size: 12px;
+    padding: 4px 8px;
+}
+
+.answer-badge.answered {
+    background-color: #28a745 !important;
+}
+
+.answer-badge.unanswered {
+    background-color: #6c757d !important;
+}
+
+.sticky-top {
+    z-index: 1000;
+}
+
+/* Compact right sidebar styles */
+@media (min-width: 992px) {
+    /* Force the right sidebar to be smaller */
+    .col-lg-3 {
+        max-width: 20% !important;
+        flex: 0 0 20% !important;
+    }
+    
+    .col-lg-3 .card-body {
+        padding: 0.4rem !important;
+    }
+    
+    .col-lg-3 .card-header {
+        padding: 0.4rem !important;
+    }
+    
+    .col-lg-3 .card-header h6 {
+        font-size: 0.75rem !important;
+        margin-bottom: 0 !important;
+    }
+    
+    .col-lg-3 .progress {
+        height: 5px !important;
+    }
+    
+    .col-lg-3 .badge {
+        font-size: 0.65rem !important;
+        padding: 0.25rem 0.4rem !important;
+    }
+    
+    .col-lg-3 .btn {
+        font-size: 0.7rem !important;
+        padding: 0.3rem 0.5rem !important;
+    }
+    
+    .col-lg-3 .alert {
+        padding: 0.3rem 0.5rem !important;
+        font-size: 0.65rem !important;
+    }
+    
+    .col-lg-3 .list-unstyled li {
+        font-size: 0.65rem !important;
+        margin-bottom: 0.3rem !important;
+    }
+    
+    /* Make the right sidebar even more compact */
+    .col-lg-3 .card {
+        margin-bottom: 0.4rem !important;
+    }
+    
+    .col-lg-3 .card-header {
+        border-bottom: 1px solid rgba(0,0,0,0.1) !important;
+    }
+    
+    /* Reduce spacing in answer key */
+    .col-lg-3 .row.g-2 {
+        --bs-gutter-y: 0.2rem !important;
+        --bs-gutter-x: 0.2rem !important;
+    }
+    
+    .col-lg-3 .col-6 {
+        padding: 0.2rem !important;
+    }
+    
+    /* Make test content area larger */
+    .col-lg-9 {
+        max-width: 80% !important;
+        flex: 0 0 80% !important;
+    }
+    
+    /* When sidebar is collapsed, make content even larger */
+    body:has(#sidebarMenu.collapsed) .col-lg-9,
+    #sidebarMenu.collapsed ~ .flex-grow-1 .col-lg-9 {
+        max-width: 85% !important;
+        flex: 0 0 85% !important;
+        margin-left: 0 !important;
+    }
+    
+    body:has(#sidebarMenu.collapsed) .col-lg-3,
+    #sidebarMenu.collapsed ~ .flex-grow-1 .col-lg-3 {
+        max-width: 15% !important;
+        flex: 0 0 15% !important;
+        margin-left: 0 !important;
+    }
+    
+    /* Ensure the main container doesn't shift too much */
+    #sidebarMenu.collapsed ~ .flex-grow-1 .container-fluid {
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+    }
+    
+    #sidebarMenu.collapsed ~ .flex-grow-1 .row {
+        margin-left: 0 !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .sticky-top {
+        position: relative !important;
+        top: 0 !important;
+    }
+}
+
+/* Modern Question Design */
+.question-card-modern {
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    transition: all 0.3s ease !important;
+}
+
+.question-card-modern:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(148, 163, 184, 0.15) !important;
+    border-color: rgba(148, 163, 184, 0.3) !important;
+}
+
+.question-number-badge {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border-radius: 50% !important;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3) !important;
+}
+
+.options-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+    gap: 12px !important;
+    margin-top: 16px !important;
+}
+
+.option-item {
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    border-radius: 12px !important;
+    border: 2px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    position: relative !important;
+}
+
+.option-item:hover {
+    border-color: #cbd5e1 !important;
+    background: #f8fafc !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(148, 163, 184, 0.1) !important;
+}
+
+.option-item.selected {
+    border-color: #10b981 !important;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2) !important;
+}
+
+.option-item.selected .option-letter {
+    background: #10b981 !important;
+    color: #ffffff !important;
+}
+
+.option-item.selected .option-text {
+    color: #065f46 !important;
+    font-weight: 600 !important;
+}
+
+.option-label {
+    display: flex !important;
+    align-items: center !important;
+    padding: 12px 16px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    width: 100% !important;
+    min-height: 48px !important;
+}
+
+.option-letter {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    background: #f1f5f9 !important;
+    border-radius: 6px !important;
+    margin-right: 12px !important;
+    transition: all 0.2s ease !important;
+}
+
+.option-text {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: #475569 !important;
+    transition: all 0.2s ease !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .options-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+    
+    .option-label {
+        padding: 10px 14px !important;
+        min-height: 44px !important;
+    }
+    
+    .question-number-badge {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 11px !important;
+    }
+}
+</style>
+
+<script>
+let currentZoom = 100;
+const testImage = document.getElementById('testImage');
+let answeredQuestions = 0;
+const totalQuestions = {{ course.test_question_count }};
+
+// Zoom functions
+function zoomIn() {
+    if (currentZoom < 300) {
+        currentZoom += 25;
+        updateZoom();
+    }
+}
+
+function zoomOut() {
+    if (currentZoom > 50) {
+        currentZoom -= 25;
+        updateZoom();
+    }
+}
+
+function resetZoom() {
+    currentZoom = 100;
+    updateZoom();
+}
+
+function updateZoom() {
+    if (testImage) {
+        testImage.style.transform = `scale(${currentZoom / 100})`;
+        testImage.style.transformOrigin = 'top left';
+        document.getElementById('zoomLevel').textContent = currentZoom;
+    }
+}
+
+// Mouse wheel zoom
+if (testImage) {
+    testImage.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        if (e.deltaY < 0) {
+            zoomIn();
+        } else {
+            zoomOut();
+        }
+    });
+}
+
+// Option selection
+function selectOption(optionCard, questionName, optionValue) {
+    // Remove selected class from all options in this question
+    const questionGroup = optionCard.closest('.card-body');
+    questionGroup.querySelectorAll('.option-item').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked option
+    optionCard.classList.add('selected');
+    
+    // Check the radio button
+    const radio = optionCard.querySelector('input[type="radio"]');
+    radio.checked = true;
+    
+    // Update progress
+    updateProgress();
+    
+    // Update answer key
+    updateAnswerKey(questionName, optionValue);
+}
+
+// Update progress bar
+function updateProgress() {
+    const checkedInputs = document.querySelectorAll('input[type="radio"]:checked');
+    answeredQuestions = checkedInputs.length;
+    
+    const progressPercent = (answeredQuestions / totalQuestions) * 100;
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    
+    progressBar.style.width = progressPercent + '%';
+    progressText.textContent = `${answeredQuestions}/${totalQuestions}`;
+    
+    // Change progress bar color based on completion
+    if (progressPercent >= 100) {
+        progressBar.className = 'progress-bar bg-success';
+    } else if (progressPercent >= 50) {
+        progressBar.className = 'progress-bar bg-warning';
+            } else {
+        progressBar.className = 'progress-bar bg-info';
+    }
+}
+
+// Update answer key
+function updateAnswerKey(questionName, optionValue) {
+    const questionNumber = questionName.replace('q', '');
+    const answerBadge = document.getElementById(`answer${questionNumber}`);
+    
+    if (answerBadge) {
+        answerBadge.textContent = optionValue;
+        answerBadge.className = 'badge bg-success text-white';
+        answerBadge.style.fontSize = '1rem';
+        answerBadge.style.padding = '0.5rem 0.75rem';
+    }
+}
+
+// Form validation
+document.getElementById('testForm').addEventListener('submit', function(e) {
+    const checkedInputs = document.querySelectorAll('input[type="radio"]:checked');
+    
+    if (checkedInputs.length < totalQuestions) {
+        e.preventDefault();
+        alert(`Lütfen tüm soruları cevaplayın! ${checkedInputs.length}/${totalQuestions} soru cevaplandı.`);
+        return false;
+    }
+    
+    // Disable submit button to prevent double submission
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('submitBtn').innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Test Gönderiliyor...';
+});
+
+// Initialize progress
+document.addEventListener('DOMContentLoaded', function() {
+    updateProgress();
+});
+</script>
+{% endblock %} 

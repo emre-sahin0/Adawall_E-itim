@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-hero py-4 px-3 mb-4 rounded-4" style="background: linear-gradient(120deg, #e0eafc 0%, #c2e9fb 100%); box-shadow: 0 4px 24px 0 #a1c4fd22; color:#222;">
+    <h2 class="fw-bold mb-1" style="color:#4f8cff;"><i class="bi bi-speedometer2 me-2"></i>Yönetici Paneli</h2>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <form method="get" action="{{ url_for('admin.admin_dashboard') }}" class="d-flex align-items-center gap-2 bg-white bg-opacity-75 rounded-pill px-3 py-1 shadow-sm" style="border:1.5px solid #e0eafc;">
+            <label for="courseSelect" class="fw-semibold mb-0 text-primary" style="font-size:1.05rem;">Eğitim Seç:</label>
+            <select class="form-select form-select-sm rounded-pill shadow-none border-0 text-primary fw-bold" id="courseSelect" name="course_id" onchange="this.form.submit()" style="width:auto; min-width:140px; background:rgba(255,255,255,0.7);">
+                {% for course in courses %}
+                    <option value="{{ course.id }}" {% if selected_course and course.id == selected_course.id %}selected{% endif %}>{{ course.title }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+{% if selected_course %}
+<h4 class="fw-bold mb-3" style="color:#4f8cff"><i class="bi bi-people-fill me-2"></i>{{ selected_course.title }} - Katılımcı Durumları</h4>
+<div class="table-responsive" style="background:rgba(255,255,255,0.92); border-radius:1.5rem; box-shadow:0 2px 16px 0 #a1c4fd22; padding:1.5rem 1rem;">
+<table class="table table-bordered align-middle bg-white rounded-4">
+    <thead class="table-primary">
+        <tr>
+            <th>Kullanıcı Adı</th>
+            <th>E-posta</th>
+            <th>Tamamlanan Video</th>
+            <th>Toplam Video</th>
+            <th>İlerleme (%)</th>
+            <th>Test Sonucu</th>
+            <th>Durum</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in user_progress %}
+        <tr>
+            <td data-label="Kullanıcı Adı">{{ row.user.first_name }} {{ row.user.last_name }}</td>
+            <td data-label="E-posta">{{ row.user.email }}</td>
+            <td data-label="Tamamlanan Video">{{ row.completed_videos }}</td>
+            <td data-label="Toplam Video">{{ row.total_videos }}</td>
+            <td data-label="İlerleme (%)"><span class="badge bg-info text-dark">{{ row.percent }}%</span></td>
+            <td data-label="Test Sonucu">{% if row.test_score is not none %}<span class="badge bg-success">{{ row.test_score }}</span>{% else %}-{% endif %}</td>
+            <td data-label="Durum">
+                {% if row.percent == 100 %}
+                    <span class="badge bg-success">Tamamlandı</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Devam Ediyor</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('admin_user_certificates') }}">Kullanıcı Sertifikalarını Yönet</a>
+    </li>
+</ul>
+{% endblock %} 

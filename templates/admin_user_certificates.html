@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Kullanıcı Sertifikalarını Yönet</h2>
+    <form method="get" action="{{ url_for('admin_user_certificates') }}" class="mb-4 card p-3">
+        <div class="row align-items-end">
+            <div class="col-md-6">
+                <label class="form-label">Kullanıcı Seç</label>
+                <select class="form-select" name="user_id" required onchange="this.form.submit()">
+                    <option value="">Kullanıcı Seçin</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}" {% if selected_user and user.id == selected_user.id %}selected{% endif %}>{{ user.first_name }} {{ user.last_name }} ({{ user.username }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </form>
+    {% if selected_user %}
+    <div class="card p-4 mb-4">
+        <h4>{{ selected_user.first_name }} {{ selected_user.last_name }} ({{ selected_user.username }}) - Sertifikaları</h4>
+        {% if user_certificates %}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sertifika Türü</th>
+                        <th>Sertifika No</th>
+                        <th>Veriliş Tarihi</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cert in user_certificates %}
+                    <tr>
+                        <td>{{ cert.id }}</td>
+                        <td>
+                            {% if cert.certificate_type %}
+                                {{ cert.certificate_type.name }}
+                            {% else %}
+                                Otomatik Sertifika
+                            {% endif %}
+                            {% if cert.course %}
+                                <br><small class="text-muted">{{ cert.course.title }}</small>
+                            {% else %}
+                                <br><small class="text-muted text-warning">Kurs silinmiş</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ cert.certificate_number }}</td>
+                        <td>{{ cert.issued_at.strftime('%d.%m.%Y %H:%M') if cert.issued_at else '-' }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('admin.download_certificate_pdf', certificate_id=cert.id) }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF İndir
+                            </a>
+                            {% if cert.certificate_file %}
+                                <a href="{{ url_for('static', filename='uploads/' + cert.certificate_file) }}" target="_blank" class="btn btn-info btn-sm">
+                                    <i class="bi bi-file-earmark-arrow-down"></i> Yükleneni İndir
+                                </a>
+                            {% endif %}
+                            <form method="post" action="{{ url_for('admin.delete_certificate', certificate_id=cert.id) }}" onsubmit="return confirm('Bu sertifikayı silmek istediğinize emin misiniz?');" class="d-inline">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i> Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">Bu kullanıcıya atanmış sertifika yok.</div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

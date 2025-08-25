@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-files"></i> Dosya Yönetimi</h2>
+            <p class="text-muted">Uploads klasöründeki dosyaları yönetin ve yetim dosyaları temizleyin.</p>
+        </div>
+    </div>
+
+    <!-- Upload Folder Stats -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-folder-fill me-2"></i>Uploads Klasörü İstatistikleri</h5>
+                </div>
+                <div class="card-body">
+                    {% if folder_info.exists %}
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h4 class="text-primary">{{ folder_info.total_files }}</h4>
+                                <small>Toplam Dosya</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h4 class="text-info">{{ format_file_size(folder_info.total_size) }}</h4>
+                                <small>Toplam Boyut</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h4 class="text-warning">{{ orphaned_files|length }}</h4>
+                                <small>Yetim Dosya</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h4 class="text-danger">{{ format_file_size(orphaned_size) }}</h4>
+                                <small>Temizlenebilir</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6><i class="bi bi-pie-chart-fill me-2"></i>Dosya Tipleri</h6>
+                    <div class="row">
+                        {% for file_type, info in folder_info.file_types.items() %}
+                        <div class="col-md-2 mb-2">
+                            <div class="text-center p-2 border rounded">
+                                <strong>{{ file_type }}</strong><br>
+                                <small>{{ info.count }} dosya</small><br>
+                                <small class="text-muted">{{ format_file_size(info.size) }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Uploads klasörü bulunamadı.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orphaned Files -->
+    {% if orphaned_files %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Yetim Dosyalar ({{ orphaned_files|length }})</h5>
+                    <small>Bu dosyalar veritabanında kayıtlı değil ve güvenle silinebilir.</small>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <strong>Toplam {{ orphaned_files|length }} dosya</strong> - 
+                            <span class="text-danger">{{ format_file_size(orphaned_size) }}</span>
+                        </div>
+                        <form method="POST" style="display: inline;" 
+                              onsubmit="return confirm('⚠️ {{ orphaned_files|length }} yetim dosyayı silmek istediğinize emin misiniz?\n\nBu işlem geri alınamaz!');">
+                            <input type="hidden" name="action" value="delete_orphaned">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash-fill me-2"></i>Tüm Yetim Dosyaları Sil
+                            </button>
+                        </form>
+                    </div>
+
+                    {% if orphaned_files|length > 10 %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Sadece ilk 10 dosya gösteriliyor. Toplam {{ orphaned_files|length }} yetim dosya var.
+                    </div>
+                    {% endif %}
+
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Dosya Adı</th>
+                                    <th>Boyut</th>
+                                    <th>Oluşturulma</th>
+                                    <th>Tip</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in orphaned_files[:10] %}
+                                <tr>
+                                    <td>
+                                        <code>{{ file.name }}</code>
+                                    </td>
+                                    <td>{{ format_file_size(file.size) }}</td>
+                                    <td>{{ file.created.strftime('%d.%m.%Y %H:%M') }}</td>
+                                    <td>
+                                        {% if file.name.startswith('video_') %}
+                                            <span class="badge bg-primary">Video</span>
+                                        {% elif file.name.startswith('pdf_') %}
+                                            <span class="badge bg-info">PDF</span>
+                                        {% elif file.name.startswith('test_') %}
+                                            <span class="badge bg-warning">Test</span>
+                                        {% elif file.name.startswith('auto_cert_') %}
+                                            <span class="badge bg-success">Sertifika</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Diğer</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Protected Files -->
+    {% if protected_files %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-shield-check-fill me-2"></i>Korunan Dosyalar ({{ protected_files|length }})</h5>
+                    <small>Bu dosyalar sistem tarafından korunuyor ve silinmeyecek.</small>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Dosya Adı</th>
+                                    <th>Boyut</th>
+                                    <th>Koruma Nedeni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in protected_files %}
+                                <tr>
+                                    <td><code>{{ file.name }}</code></td>
+                                    <td>{{ format_file_size(file.size) }}</td>
+                                    <td><span class="badge bg-success">{{ file.reason }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not orphaned_files and not protected_files %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <strong>Tebrikler!</strong> Uploads klasöründe yetim dosya yok. Tüm dosyalar düzgün şekilde organize.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 
